@@ -4,6 +4,12 @@ type Enums = Database["public"]["Enums"];
 export const statuses = ["not_started", "in_progress", "paused", "completed"] as const satisfies readonly Enums["task_status"][];
 export const priorities = ["urgent", "high", "medium", "low"] as const satisfies readonly Enums["task_priority"][];
 export const kinds = ["note", "blocker", "support"] as const satisfies readonly Enums["note_kind"][];
+export const origins = ["assigned", "available", "self", "proposed"] as const satisfies readonly Enums["task_origin"][];
+/** The kinds of task each side may create; the database enforces the same split. */
+export const staffOrigins = ["assigned", "available"] as const;
+export const developerOrigins = ["self", "proposed"] as const;
+export const decisions = ["approved", "changes_requested", "rejected"] as const satisfies readonly Enums["approval_status"][];
+export const approvals = ["pending", ...decisions] as const;
 export const roles = ["developer", "supervisor", "admin"] as const satisfies readonly Enums["user_role"][];
 
 export const text = (form: FormData, name: string) => {

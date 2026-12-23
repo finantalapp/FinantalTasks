@@ -27,3 +27,7 @@ export async function requireMember(...roles: Role[]): Promise<Member> {
 }
 
 export const isStaff = (m: { role: Role }) => m.role !== "developer";
+
+/** Mirrors tasks_guard(): staff edit any task, developers the ones they started and proposals returned to them. */
+export const canEditTask = (me: Member, task: Pick<Database["public"]["Tables"]["tasks"]["Row"], "origin" | "approval" | "assignee_id" | "assigner_id">) =>
+  isStaff(me) || (task.assignee_id === me.id && (task.approval === "changes_requested" || (task.origin === "self" && task.assigner_id === me.id)));

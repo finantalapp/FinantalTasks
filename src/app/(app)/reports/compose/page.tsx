@@ -35,7 +35,7 @@ export default async function ComposePage({ searchParams }: { searchParams: Sear
         </div>
         <Form
           action={submitReport} submit={t.reports.approve} intent="approve" confirm={t.reports.confirm}
-          secondary={{ label: t.reports.saveDraft, intent: "draft" }} success={t.reports.draftSaved}
+          secondary={[{ label: t.reports.saveDraft, intent: "draft" }]} success={t.reports.draftSaved}
           className="panel space-y-4 p-5 lg:sticky lg:top-6"
         >
           <input type="hidden" name="date" value={date} />

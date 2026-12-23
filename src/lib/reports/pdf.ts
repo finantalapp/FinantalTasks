@@ -75,12 +75,17 @@ export async function reportsToPdf(reports: Snapshot[], { t, f, rtl }: ReportCon
     const start = shares.slice(0, i).reduce((a, b) => a + b, 0) * width;
     return { x: rtl ? left + width - start - s * width : left + start, w: s * width - 10 };
   });
-  function row(cells: { text: string; style: Style }[]) {
-    const h = Math.max(...cells.map((c, i) => heightOf(c.text, cols[i].w, c.style))) + 10;
+  const small = { size: 9, color: muted };
+  function row(cells: { text: string; style: Style; note?: string }[]) {
+    const h = Math.max(...cells.map((c, i) => heightOf(c.text, cols[i].w, c.style) + (c.note ? heightOf(c.note, cols[i].w, small) : 0))) + 10;
     room(h);
     cells.forEach((c, i) => {
       apply(c.style);
       wrap(c.text, cols[i].w).forEach((l, n) => drawLine(l, cols[i].x + (rtl ? 10 : 0), y + 5 + n * (c.style.size ?? 10.5) * 1.6, cols[i].w));
+      if (!c.note) return;
+      const top = y + 5 + heightOf(c.text, cols[i].w, c.style);
+      apply(small);
+      drawLine({ text: c.note, rtl }, cols[i].x + (rtl ? 10 : 0), top, cols[i].w);
     });
     y += h;
     doc.moveTo(left, y).lineTo(left + width, y).lineWidth(0.6).strokeColor(rule).stroke();
@@ -99,7 +104,7 @@ export async function reportsToPdf(reports: Snapshot[], { t, f, rtl }: ReportCon
       row([t.reports.tasks, t.tasks.status, t.tasks.progress, t.tasks.due].map((text) => ({ text, style: { size: 9.5, bold: true, color: muted } })));
       for (const task of s.tasks)
         row([
-          { text: task.title, style: {} },
+          { text: task.title, style: {}, note: task.origin && t.origin[task.origin] },
           { text: t.status[task.status], style: {} },
           { text: `${task.progress}%${change(task) ? `\n${fill(t.reports.change, { n: change(task) })}` : ""}`, style: { bold: true, color: change(task) ? good : ink } },
           { text: `${f.day(task.due_on)}${task.overdue ? `\n${t.reports.overdue}` : ""}`, style: { color: task.overdue ? danger : ink } },

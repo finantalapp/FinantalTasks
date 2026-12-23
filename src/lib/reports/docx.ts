@@ -39,7 +39,11 @@ export async function reportsToDocx(reports: Snapshot[], { t, f, rtl }: ReportCo
           new TableRow({
             cantSplit: true,
             children: [
-              cell([para([run(task.title)], { after: 0, direction: isRtl(task.title, rtl) })], 0),
+              cell([
+                para([run(task.title)], { after: 0, direction: isRtl(task.title, rtl) }),
+                // Reports archived before task types existed carry none.
+                ...(task.origin ? [para([run(t.origin[task.origin], { size: 18, color: "566866" })], { after: 0 })] : []),
+              ], 0),
               cell([para([run(t.status[task.status])], { after: 0 })], 1),
               cell([para([run(`${task.progress}%`, { bold: true }), ...(change(task) ? [run(`  ${fill(t.reports.change, { n: change(task) })}`, { size: 18, color: "0A7F62" })] : [])], { after: 0 })], 2),
               cell([para([run(f.day(task.due_on)), ...(task.overdue ? [run(`  ${t.reports.overdue}`, { bold: true, color: "B3352B" })] : [])], { after: 0 })], 3),

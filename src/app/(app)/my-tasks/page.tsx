@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { Due, Priority } from "@/components/task-bits";
+import { Due, originText, Priority } from "@/components/task-bits";
 import { TaskControl } from "@/components/task-control";
 import { TaskList } from "@/components/task-list";
-import { Empty, PageHeader } from "@/components/ui";
-import { requireMember } from "@/lib/auth";
+import { TaskTabs } from "@/components/task-tabs";
+import { button, Empty, PageHeader } from "@/components/ui";
+import { isStaff, requireMember } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
-import { must, taskColumns } from "@/lib/queries";
+import { must, taskColumns, workable } from "@/lib/queries";
 import { db } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,12 +22,15 @@ export default async function MyTasksPage() {
   const mine = (await db()).from("tasks").select(taskColumns).eq("assignee_id", me.id);
   const again = (await db()).from("tasks").select(taskColumns).eq("assignee_id", me.id);
   const [open, done] = await Promise.all([
-    mine.neq("status", "completed").order("due_on", { nullsFirst: false }).order("priority", { ascending: false }).limit(200).then(must),
+    mine.in("approval", workable).neq("status", "completed").order("due_on", { nullsFirst: false }).order("priority", { ascending: false }).limit(200).then(must),
     again.eq("status", "completed").order("completed_at", { ascending: false }).limit(20).then(must),
   ]);
   return (
     <>
-      <PageHeader title={t.nav.myTasks} note={open.length ? t.tasks.mineIntro : undefined} />
+      <PageHeader title={t.nav.myTasks} note={open.length ? t.tasks.mineIntro : undefined}>
+        {!isStaff(me) && <Link href="/tasks/new" className={button()}>{t.tasks.new}</Link>}
+      </PageHeader>
+      {!isStaff(me) && <TaskTabs me={me} current="mine" />}
       {open.length ? (
         <ul className="panel divide-y divide-line">
           {open.map((task) => (
@@ -37,6 +41,7 @@ export default async function MyTasksPage() {
                   <span className="num text-muted" dir="ltr">#{task.number}</span>
                   <Due task={task} today={today} t={t} f={f} />
                   <Priority value={task.priority} t={t} />
+                  <span className="text-muted">{originText(task, t)}</span>
                 </p>
               </div>
               <TaskControl task={task} today={today} />

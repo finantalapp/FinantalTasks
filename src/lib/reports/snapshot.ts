@@ -10,7 +10,7 @@ export type Snapshot = {
   author: { id: string; name: string; job_title: string };
   summary: string;
   tasks: {
-    number: number; title: string; status: Enums["task_status"]; priority: Enums["task_priority"];
+    number: number; title: string; origin?: Enums["task_origin"]; status: Enums["task_status"]; priority: Enums["task_priority"];
     progress: number; progress_before: number; received_on: string; due_on: string | null; overdue: boolean;
   }[];
   notes: {

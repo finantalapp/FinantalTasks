@@ -68,7 +68,7 @@ test("supervisor assigns a task", async ({ browser }) => {
 test("developer updates work, attaches a file, approves the report and exports it", async ({ browser }) => {
   const page = await signIn(browser, newcomer.email, newcomer.password);
   await expect(page).toHaveURL("/");
-  for (const path of ["/tasks", "/team", "/tasks/new"]) {
+  for (const path of ["/tasks", "/team"]) {
     await page.goto(path);
     await expect(page.getByText("الصفحة غير موجودة")).toBeVisible();
   }
@@ -129,6 +129,92 @@ test("developer updates work, attaches a file, approves the report and exports i
   expect((await colleague.request.get(`/reports/export?format=pdf&id=${id}`)).status()).toBe(404);
 });
 
+test("an available task goes to the first developer who claims it", async ({ browser }) => {
+  const offered = `مهمة متاحة ${run}`;
+  const boss = await signIn(browser, "supervisor@demo.local");
+  await expect(boss).toHaveURL("/");
+  await boss.goto("/tasks/new");
+  await boss.getByText("متاحة", { exact: true }).click();
+  await expect(boss.locator("[name=assignee_id]")).toHaveCount(0);
+  await boss.fill("[name=title]", offered);
+  await boss.getByRole("button", { name: "إنشاء المهمة" }).click();
+  await expect(boss.getByRole("heading", { name: offered })).toBeVisible();
+
+  const [first, second] = await Promise.all([signIn(browser, "dev1@demo.local"), signIn(browser, "dev2@demo.local")]);
+  const rows = [];
+  for (const page of [first, second]) {
+    await expect(page).toHaveURL("/");
+    await page.goto("/tasks/available");
+    rows.push(page.locator("main li", { hasText: offered }));
+    await expect(rows.at(-1)!).toBeVisible();
+  }
+  await rows[0].getByRole("button", { name: "استلام المهمة" }).click();
+  await expect(first).toHaveURL(/\/tasks\/[0-9a-f-]{36}$/);
+  await expect(first.locator("main input[type=range]")).toBeVisible();
+  await expect(first.getByText("استلم المهمة")).toBeVisible();
+  // The second developer still has the old page open.
+  await rows[1].getByRole("button", { name: "استلام المهمة" }).click();
+  await expect(second.getByText("استلم مبرمج آخر هذه المهمة قبلك.")).toBeVisible();
+  await second.reload();
+  await expect(rows[1]).toHaveCount(0);
+  await first.getByRole("button", { name: "إعادة إلى المهام المتاحة" }).click();
+  await expect(first).toHaveURL(/\/tasks\/available$/);
+  await second.reload();
+  await rows[1].getByRole("button", { name: "استلام المهمة" }).click();
+  await expect(second.locator("main input[type=range]")).toBeVisible();
+  await boss.goto("/notifications");
+  await expect(boss.getByRole("button", { name: new RegExp(`أعاد .*${offered}`) })).toBeVisible();
+  await expect(boss.getByRole("button", { name: new RegExp(`استلم ليان القحطاني.*${offered}`) })).toBeVisible();
+});
+
+test("a developer starts a task, and gets a proposal approved after changes", async ({ browser }) => {
+  const own = `مهمة ذاتية ${run}`, idea = `مقترح ${run}`;
+  const dev = await signIn(browser, "dev3@demo.local");
+  await expect(dev).toHaveURL("/");
+  await dev.goto("/tasks/new");
+  await dev.fill("[name=title]", own);
+  await dev.getByRole("button", { name: "إنشاء المهمة" }).click();
+  await expect(dev.locator("main input[type=range]")).toBeVisible();
+
+  await dev.goto("/tasks/new?type=proposed");
+  await dev.fill("[name=title]", idea);
+  await dev.getByRole("button", { name: "إرسال للموافقة" }).click();
+  await expect(dev.getByRole("heading", { name: idea })).toBeVisible();
+  await expect(dev.locator("main input[type=range]")).toHaveCount(0);
+  const url = dev.url();
+
+  const boss = await signIn(browser, "supervisor@demo.local");
+  await expect(boss).toHaveURL("/");
+  await boss.goto("/tasks?origin=self");
+  await expect(boss.getByRole("link", { name: own })).toBeVisible();
+  await boss.goto("/tasks/approvals");
+  await boss.getByRole("link", { name: idea }).click();
+  await boss.getByRole("button", { name: "إعادة للتعديل" }).click();
+  await expect(boss.getByText("اكتب السبب")).toBeVisible();
+  await boss.fill("[name=note]", "حدّد النطاق");
+  await boss.getByRole("button", { name: "إعادة للتعديل" }).click();
+  await expect(boss.getByRole("heading", { name: "أُعيدت للتعديل" })).toBeVisible();
+
+  await dev.goto("/reports/compose");
+  await expect(dev.getByText(own).first()).toBeVisible();
+  await expect(dev.getByText(idea)).toHaveCount(0);
+  await dev.goto("/tasks/approvals");
+  await expect(dev.locator("main li", { hasText: idea }).getByText("حدّد النطاق")).toBeVisible();
+  await dev.goto(url);
+  await dev.getByRole("link", { name: "تعديل وإعادة الإرسال" }).click();
+  await dev.fill("[name=description]", "النطاق: شاشة الدخول");
+  await dev.getByRole("button", { name: "حفظ وإعادة الإرسال" }).click();
+  await expect(dev.getByRole("heading", { name: "بانتظار الموافقة" })).toBeVisible();
+
+  await boss.goto(url);
+  await boss.getByRole("button", { name: "موافقة", exact: true }).click();
+  await expect(boss.getByText("وافق على المقترح")).toBeVisible();
+  await dev.goto(url);
+  await expect(dev.locator("main input[type=range]")).toBeVisible();
+  await dev.goto("/reports/compose");
+  await expect(dev.getByText(idea).first()).toBeVisible();
+});
+
 test("supervisor finds the report and resolves the support request", async ({ browser }) => {
   const page = await signIn(browser, "supervisor@demo.local");
   await expect(page).toHaveURL("/");
@@ -175,7 +261,7 @@ test("no page scrolls sideways on a phone", async ({ browser }) => {
   const page = await signIn(browser, "admin@demo.local");
   await expect(page).toHaveURL("/");
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/", "/my-tasks", "/tasks", "/tasks/new", "/reports", "/notes", "/team", "/notifications", "/account"]) {
+  for (const path of ["/", "/my-tasks", "/tasks", "/tasks/new", "/tasks/available", "/tasks/approvals?state=all", "/reports", "/notes", "/team", "/notifications", "/account"]) {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
   }

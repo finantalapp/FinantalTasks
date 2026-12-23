@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Database } from "@/lib/database.types";
 import type { getI18n } from "@/lib/i18n/server";
-import { Due, PaceBar, Priority, Status } from "./task-bits";
+import { Approval, Due, PaceBar, Priority, Status } from "./task-bits";
 
 type Row = Pick<Database["public"]["Tables"]["tasks"]["Row"],
-  "id" | "number" | "title" | "status" | "progress" | "priority" | "received_on" | "due_on" | "completed_at"> & { assignee: { full_name: string } | null };
+  "id" | "number" | "title" | "status" | "progress" | "priority" | "received_on" | "due_on" | "completed_at" | "origin" | "approval"> & { assignee: { full_name: string } | null };
 type I18n = Awaited<ReturnType<typeof getI18n>>;
 
 export function TaskList({ tasks, i18n: { t, f, today }, showAssignee = true }: { tasks: Row[]; i18n: I18n; showAssignee?: boolean }) {
@@ -17,9 +17,11 @@ export function TaskList({ tasks, i18n: { t, f, today }, showAssignee = true }: 
             <Link href={`/tasks/${task.id}`} className="font-semibold wrap-anywhere after:absolute after:inset-0">{task.title}</Link>
             <p className="flex flex-wrap items-center gap-x-3 text-sm">
               <span className="num text-muted" dir="ltr">#{task.number}</span>
-              {showAssignee && task.assignee && <span>{task.assignee.full_name}</span>}
+              {showAssignee && <span>{task.assignee?.full_name ?? t.tasks.unclaimed}</span>}
+              <span className="text-muted">{t.origin[task.origin]}</span>
               <Due task={task} today={today} t={t} f={f} />
               <Priority value={task.priority} t={t} />
+              <Approval value={task.approval} t={t} />
             </p>
           </div>
           <div className="col-span-2 md:col-span-1"><Status value={task.status} t={t} /></div>
