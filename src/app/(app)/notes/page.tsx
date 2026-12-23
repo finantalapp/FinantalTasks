@@ -26,11 +26,14 @@ export default async function NotesPage({ searchParams }: { searchParams: Search
   const supabase = await db();
 
   let query = supabase.from("notes").select(noteColumns, { count: "exact" });
+  const staff = isStaff(me);
+  let related = supabase.from("tasks").select("id, title").neq("status", "completed").neq("approval", "rejected");
+  if (!staff) related = related.eq("assignee_id", me.id);
   if (kind) query = query.eq("kind", kind);
   if (state) query = query.neq("kind", "note").eq("is_resolved", state === "resolved");
   const [{ data, count, error }, tasks] = await Promise.all([
     query.order("created_at", { ascending: false }).range((page - 1) * size, page * size - 1),
-    supabase.from("tasks").select("id, title").neq("status", "completed").order("number", { ascending: false }).limit(200).then(must),
+    related.order("number", { ascending: false }).limit(200).then(must),
   ]);
   if (error && error.code !== "PGRST103") throw new Error(error.message);
 
@@ -59,7 +62,7 @@ export default async function NotesPage({ searchParams }: { searchParams: Search
             </Field>
             {(kind || state) && <Link href="/notes" className={button("plain")}>{t.common.clear}</Link>}
           </Filters>
-          {data?.length ? <div className="panel p-5"><NoteList notes={data} me={me.id} staff={isStaff(me)} /></div> : <Empty>{t.notes.empty}</Empty>}
+          {data?.length ? <div className="panel p-5"><NoteList notes={data} me={me.id} staff={staff} /></div> : <Empty>{t.notes.empty}</Empty>}
           <Pager page={page} total={count ?? 0} size={size} t={t} href={pageHref("/notes", { kind: kind ?? "", state: state ?? "" })} />
         </section>
       </div>

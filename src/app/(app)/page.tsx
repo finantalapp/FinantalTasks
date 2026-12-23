@@ -6,7 +6,7 @@ import { isStaff, requireMember } from "@/lib/auth";
 import { statuses } from "@/lib/forms";
 import { fill } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
-import { must, taskColumns, type DashboardData } from "@/lib/queries";
+import { must, taskColumns, workable, type DashboardData } from "@/lib/queries";
 import { db } from "@/lib/supabase/server";
 
 export default async function DashboardPage() {
@@ -14,12 +14,13 @@ export default async function DashboardPage() {
   const i18n = await getI18n();
   const { t, f, today } = i18n;
   const supabase = await db();
+  const staff = isStaff(me);
+  let late = supabase.from("tasks").select(taskColumns).in("approval", workable).neq("status", "completed").or(`due_on.lt.${today},status.eq.paused`);
+  if (!staff) late = late.eq("assignee_id", me.id);
   const [stats, attention] = await Promise.all([
     supabase.rpc("dashboard").then((r) => must(r) as unknown as DashboardData),
-    supabase.from("tasks").select(taskColumns).neq("status", "completed").or(`due_on.lt.${today},status.eq.paused`)
-      .order("due_on", { nullsFirst: false }).limit(6).then(must),
+    late.order("due_on", { nullsFirst: false }).limit(6).then(must),
   ]);
-  const staff = isStaff(me);
   const todays = stats.members.find((m) => m.id === me.id)?.reports.find((r) => r.date === today);
 
   const figures = [
@@ -32,7 +33,7 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader title={fill(t.dashboard.hello, { name: me.full_name.split(" ")[0] })} note={f.longDay(today)}>
-        {staff && <Link href="/tasks/new" className={button()}>{t.tasks.new}</Link>}
+        <Link href="/tasks/new" className={button()}>{t.tasks.new}</Link>
       </PageHeader>
 
       {me.role === "developer" && (

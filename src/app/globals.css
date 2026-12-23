@@ -35,7 +35,7 @@
   --brand: light-dark(#0e5a5a, #5cc4b6);
   --on-brand: light-dark(#ffffff, #06201d);
   --brand-soft: light-dark(#dcebe9, #18383a);
-  --now: light-dark(#e09a12, #f0b63e); /* marks “today” and nothing else */
+  --now: light-dark(#e09a12, #f0b63e); /* marks “today” and what waits on a decision */
   --danger: light-dark(#b3352b, #f28b7f);
   --danger-soft: light-dark(#f9e6e3, #3b1f1c);
   --idle: light-dark(#a3b3b0, #5d716e);

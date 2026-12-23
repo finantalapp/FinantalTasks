@@ -1,35 +1,83 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireMember } from "@/lib/auth";
+import { isStaff, requireMember } from "@/lib/auth";
 import { isDay } from "@/lib/dates";
-import { isId, pick, priorities, statuses, text } from "@/lib/forms";
+import { decisions, developerOrigins, isId, pick, priorities, staffOrigins, statuses, text } from "@/lib/forms";
 import { fail, failFrom, ok, type Result } from "@/lib/result";
+import { getSettings } from "@/lib/settings";
 import { db } from "@/lib/supabase/server";
 
+/**
+ * Creates a task of the chosen type, or edits one. RLS and tasks_guard() decide who may do which;
+ * a developer saving a returned proposal sends it back for review.
+ */
 export async function saveTask(_: Result, form: FormData): Promise<Result> {
-  await requireMember("admin", "supervisor");
+  const me = await requireMember();
+  const staff = isStaff(me);
   const id = text(form, "id");
   const title = text(form, "title");
-  const received_on = text(form, "received_on");
   const due_on = text(form, "due_on") || null;
   const priority = pick(priorities, form.get("priority"));
-  const assignee_id = text(form, "assignee_id");
   const description = text(form, "description");
   if (title.length < 3 || title.length > 160) return fail("title");
-  if (!isDay(received_on) || (due_on && !isDay(due_on)) || !priority || !isId(assignee_id) || description.length > 5000 || (id && !isId(id)))
-    return fail("invalid");
-  if (due_on && due_on < received_on) return fail("dates");
+  if ((due_on && !isDay(due_on)) || !priority || description.length > 5000 || (id && !isId(id))) return fail("invalid");
 
-  const values = { title, description, assignee_id, received_on, due_on, priority };
+  const { today } = await getSettings();
+  const received_on = text(form, "received_on") || today;
+  if (!isDay(received_on)) return fail("invalid");
+  const values = { title, description, due_on, priority };
   const tasks = (await db()).from("tasks");
-  const { data, error } = id
-    ? await tasks.update(values).eq("id", id).select("id").maybeSingle()
-    : await tasks.insert(values).select("id").single();
-  if (error) return failFrom(error);
-  if (!data) return fail("forbidden");
+
+  if (id) {
+    // Send only what was changed here, so an old form cannot undo a claim made in the meantime.
+    const was = text(form, "assignee_was");
+    const assignee = staff && form.has("assignee_id") ? text(form, "assignee_id") : was;
+    if ([was, assignee].some((x) => x && !isId(x))) return fail("invalid");
+    const received = form.has("received_on") && received_on !== text(form, "received_was") ? { received_on } : {};
+    if (received.received_on && due_on && due_on < received_on) return fail("dates");
+    const moved = assignee !== was;
+    let query = tasks.update({ ...values, ...received, ...(moved && { assignee_id: assignee || null }) }).eq("id", id);
+    if (moved) query = was ? query.eq("assignee_id", was) : query.is("assignee_id", null);
+    const { data, error } = await query.select("id").maybeSingle();
+    if (error) return failFrom(error);
+    if (!data) return fail(moved ? "changed_meanwhile" : "forbidden");
+  } else {
+    const origin = pick(staff ? staffOrigins : developerOrigins, form.get("origin"));
+    const assignee_id = origin === "assigned" ? text(form, "assignee_id") : origin === "available" ? null : me.id;
+    if (!origin || (assignee_id !== null && !isId(assignee_id))) return fail("invalid");
+    if (due_on && due_on < received_on) return fail("dates");
+    const { data, error } = await tasks.insert({ ...values, received_on, origin, assignee_id }).select("id").single();
+    if (error) return failFrom(error);
+    revalidatePath("/", "layout");
+    redirect(`/tasks/${data.id}`);
+  }
   revalidatePath("/", "layout");
-  redirect(`/tasks/${data.id}`);
+  redirect(`/tasks/${id}`);
+}
+
+/** First come, first served: the database lets exactly one claim through. */
+export async function claimTask(_: Result, form: FormData): Promise<Result> {
+  await requireMember("developer");
+  const id = text(form, "id");
+  if (!isId(id)) return fail("invalid");
+  const { error } = await (await db()).rpc("claim_task", { p_task: id });
+  if (error) return failFrom(error);
+  revalidatePath("/", "layout");
+  redirect(`/tasks/${id}`);
+}
+
+export async function reviewTask(_: Result, form: FormData): Promise<Result> {
+  await requireMember("admin", "supervisor");
+  const id = text(form, "id");
+  const decision = pick(decisions, form.get("intent"));
+  const note = text(form, "note");
+  if (!isId(id) || !decision || note.length > 1000) return fail("invalid");
+  if (decision !== "approved" && !note) return fail("reason_required");
+  const { error } = await (await db()).rpc("review_task", { p_task: id, p_decision: decision, p_note: note });
+  if (error) return failFrom(error);
+  revalidatePath("/", "layout");
+  return ok;
 }
 
 /** Progress and status, by the assignee or by staff. */

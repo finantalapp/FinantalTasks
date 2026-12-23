@@ -12,6 +12,11 @@ export async function openNotification(form: FormData) {
     .eq("id", id).select("task_id, kind").maybeSingle();
   revalidatePath("/", "layout");
   if (data?.kind === "report_reminder") redirect("/reports/compose");
+  if (data?.kind === "task_available" && data.task_id) {
+    // Someone else may have claimed it since; show what is still on offer instead of a missing page.
+    const { data: task } = await (await db()).from("tasks").select("id").eq("id", data.task_id).maybeSingle();
+    if (!task) redirect("/tasks/available");
+  }
   if (data?.task_id) redirect(`/tasks/${data.task_id}`);
 }
 

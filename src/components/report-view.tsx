@@ -21,6 +21,8 @@ export async function ReportView({ report, showSummary = true }: { report: Snaps
                   <p className="font-semibold wrap-anywhere">{task.title}</p>
                   <p className="flex flex-wrap gap-x-3 text-sm text-muted">
                     <span className="num" dir="ltr">#{task.number}</span>
+                    {/* Reports archived before task types existed carry none. */}
+                    {task.origin && <span>{t.origin[task.origin]}</span>}
                     {task.due_on && <span>{t.tasks.due}: {f.day(task.due_on)}</span>}
                     {task.overdue && <span className="font-semibold text-danger">{t.reports.overdue}</span>}
                   </p>

@@ -165,14 +165,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "assignee_id": string,"assigner_id": string,"completed_at": string | null,"created_at": string,"description": string,"due_on": string | null,"id": string,"number": number,"priority": Database["public"]['Enums']["task_priority"],"progress": number,"received_on": string,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string
+                    "approval": Database["public"]['Enums']["approval_status"],"assignee_id": string | null,"assigner_id": string,"completed_at": string | null,"created_at": string,"description": string,"due_on": string | null,"id": string,"number": number,"origin": Database["public"]['Enums']["task_origin"],"priority": Database["public"]['Enums']["task_priority"],"progress": number,"received_on": string,"review_note": string,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assignee_id": string,"assigner_id"?: string,"completed_at"?: string | null,"created_at"?: string,"description"?: string,"due_on"?: string | null,"id"?: string,"number"?: never,"priority"?: Database["public"]['Enums']["task_priority"],"progress"?: number,"received_on"?: string,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string
+                    "approval"?: Database["public"]['Enums']["approval_status"],"assignee_id"?: string | null,"assigner_id"?: string,"completed_at"?: string | null,"created_at"?: string,"description"?: string,"due_on"?: string | null,"id"?: string,"number"?: never,"origin"?: Database["public"]['Enums']["task_origin"],"priority"?: Database["public"]['Enums']["task_priority"],"progress"?: number,"received_on"?: string,"review_note"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "assignee_id"?: string,"assigner_id"?: string,"completed_at"?: string | null,"created_at"?: string,"description"?: string,"due_on"?: string | null,"id"?: string,"number"?: never,"priority"?: Database["public"]['Enums']["task_priority"],"progress"?: number,"received_on"?: string,"status"?: Database["public"]['Enums']["task_status"],"title"?: string,"updated_at"?: string
+                    "approval"?: Database["public"]['Enums']["approval_status"],"assignee_id"?: string | null,"assigner_id"?: string,"completed_at"?: string | null,"created_at"?: string,"description"?: string,"due_on"?: string | null,"id"?: string,"number"?: never,"origin"?: Database["public"]['Enums']["task_origin"],"priority"?: Database["public"]['Enums']["task_priority"],"progress"?: number,"received_on"?: string,"review_note"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -187,6 +187,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 }
@@ -198,18 +204,24 @@ isOneToOne: false
             "approve_report":
 { Args: { "p_date": string,"p_summary": string }; Returns: string
                            },
+"claim_task":
+{ Args: { "p_task": string }; Returns: undefined
+                           },
 "dashboard":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "report_preview":
 { Args: { "p_date": string }; Returns: Json
                            },
+"review_task":
+{ Args: { "p_decision": Database["public"]['Enums']["approval_status"],"p_note": string,"p_task": string }; Returns: undefined
+                           },
 "save_report_draft":
 { Args: { "p_date": string,"p_summary": string }; Returns: undefined
                            }
           }
           Enums: {
-            "note_kind": "note"|"blocker"|"support","notification_kind": "task_assigned"|"task_completed"|"task_paused"|"task_overdue"|"note_added"|"blocker_added"|"support_requested"|"note_resolved"|"report_reminder","report_status": "draft"|"approved","task_priority": "low"|"medium"|"high"|"urgent","task_status": "not_started"|"in_progress"|"paused"|"completed","user_role": "admin"|"supervisor"|"developer"
+            "approval_status": "not_required"|"pending"|"changes_requested"|"approved"|"rejected","note_kind": "note"|"blocker"|"support","notification_kind": "task_assigned"|"task_completed"|"task_paused"|"task_overdue"|"note_added"|"blocker_added"|"support_requested"|"note_resolved"|"report_reminder"|"task_available"|"task_claimed"|"proposal_submitted"|"proposal_approved"|"proposal_returned"|"proposal_rejected","report_status": "draft"|"approved","task_origin": "assigned"|"available"|"self"|"proposed","task_priority": "low"|"medium"|"high"|"urgent","task_status": "not_started"|"in_progress"|"paused"|"completed","user_role": "admin"|"supervisor"|"developer"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -325,7 +337,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "note_kind": ["note", "blocker", "support"],"notification_kind": ["task_assigned", "task_completed", "task_paused", "task_overdue", "note_added", "blocker_added", "support_requested", "note_resolved", "report_reminder"],"report_status": ["draft", "approved"],"task_priority": ["low", "medium", "high", "urgent"],"task_status": ["not_started", "in_progress", "paused", "completed"],"user_role": ["admin", "supervisor", "developer"]
+            "approval_status": ["not_required", "pending", "changes_requested", "approved", "rejected"],"note_kind": ["note", "blocker", "support"],"notification_kind": ["task_assigned", "task_completed", "task_paused", "task_overdue", "note_added", "blocker_added", "support_requested", "note_resolved", "report_reminder", "task_available", "task_claimed", "proposal_submitted", "proposal_approved", "proposal_returned", "proposal_rejected"],"report_status": ["draft", "approved"],"task_origin": ["assigned", "available", "self", "proposed"],"task_priority": ["low", "medium", "high", "urgent"],"task_status": ["not_started", "in_progress", "paused", "completed"],"user_role": ["admin", "supervisor", "developer"]
           }
         }
 } as const

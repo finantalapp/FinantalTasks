@@ -2,7 +2,10 @@ import "server-only";
 import { db } from "@/lib/supabase/server";
 
 export const taskColumns =
-  "id, number, title, status, progress, priority, received_on, due_on, completed_at, assignee_id, assignee:profiles!tasks_assignee_id_fkey(full_name)" as const;
+  "id, number, title, status, progress, priority, received_on, due_on, completed_at, origin, approval, assignee_id, assignee:profiles!tasks_assignee_id_fkey(full_name), assigner:profiles!tasks_assigner_id_fkey(full_name)" as const;
+
+/** Tasks on which work may go ahead: everything except proposals still waiting, returned or rejected. */
+export const workable = ["not_required", "approved"] as const;
 
 export const noteColumns =
   "id, kind, body, is_resolved, created_at, author_id, author:profiles!notes_author_id_fkey(full_name), resolver:profiles!notes_resolved_by_fkey(full_name), task:tasks(id, number, title)" as const;

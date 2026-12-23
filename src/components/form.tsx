@@ -14,13 +14,13 @@ type Props = {
   confirm?: string;
   success?: string;
   reset?: boolean;
-  /** A second submit button, sent as intent=<name>. */
-  secondary?: { label: string; intent: string };
+  /** Further submit buttons, each sent as intent=<name>. */
+  secondary?: { label: string; intent: string; kind?: Parameters<typeof button>[0] }[];
   intent?: string;
   className?: string;
 };
 
-export function Form({ action, children, submit, kind, size, confirm, success, reset, secondary, intent, className = "space-y-4" }: Props) {
+export function Form({ action, children, submit, kind, size, confirm, success, reset, secondary = [], intent, className = "space-y-4" }: Props) {
   const { t } = useI18n();
   const [result, dispatch, pending] = useActionState(async (previous: Result, data: FormData) => {
     const next = await action(previous, data);
@@ -42,7 +42,7 @@ export function Form({ action, children, submit, kind, size, confirm, success, r
         e.preventDefault();
         const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
         const data = new FormData(e.currentTarget, submitter);
-        if (confirm && submitter?.value !== secondary?.intent) {
+        if (confirm && !secondary.some((s) => s.intent === submitter?.value)) {
           setWaiting(data);
           dialog.current?.showModal();
         } else send(data);
@@ -53,11 +53,11 @@ export function Form({ action, children, submit, kind, size, confirm, success, r
         <button name={intent ? "intent" : undefined} value={intent ?? "send"} disabled={pending} className={button(kind, size)}>
           {submit}
         </button>
-        {secondary && (
-          <button name="intent" value={secondary.intent} disabled={pending} className={button("quiet", size)}>
-            {secondary.label}
+        {secondary.map((s) => (
+          <button key={s.intent} name="intent" value={s.intent} disabled={pending} className={button(s.kind ?? "quiet", size)}>
+            {s.label}
           </button>
-        )}
+        ))}
         <p role="status" className={`text-sm empty:hidden ${result?.ok === false ? "text-danger" : "text-muted"}`}>
           {pending ? t.common.saving : result?.ok === false ? t.errors[result.error] : result?.ok && !result.password ? success : null}
         </p>

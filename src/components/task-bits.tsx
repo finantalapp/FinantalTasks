@@ -25,6 +25,21 @@ export const Priority = ({ value, t }: { value: Enums["task_priority"]; t: Dicti
   </span>
 );
 
+const approvalColor = { pending: "var(--now)", changes_requested: "var(--paused)", approved: "var(--done)", rejected: "var(--danger)" };
+
+/** Whether a proposal may go ahead. A square, where the work status is a dot, so the two are not confused. */
+export const Approval = ({ value, t }: { value: Enums["approval_status"]; t: Dictionary }) =>
+  value === "not_required" ? null : (
+    <span className="inline-flex items-center gap-1.5 text-sm whitespace-nowrap">
+      <span aria-hidden className="size-2.5 rounded-xs" style={{ background: approvalColor[value] }} />
+      {t.approval[value]}
+    </span>
+  );
+
+/** Type of a task and who started it, e.g. "Available, published by Khalid". */
+export const originText = (task: { origin: Enums["task_origin"]; assigner?: { full_name: string } | null }, t: Dictionary) =>
+  fill(t.tasks.source[task.origin], { name: task.assigner?.full_name });
+
 export function PaceBar({ task, today, t }: { task: Dated; today: string; t: Dictionary }) {
   const p = pace(task, today);
   return (

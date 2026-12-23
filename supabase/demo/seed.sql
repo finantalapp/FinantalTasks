@@ -48,6 +48,14 @@ begin
     ('تسجيل الدخول بالبصمة', 'دعم البصمة والتعرف على الوجه مع رجوع آمن لكلمة المرور.', 'a0000000-0000-4000-8000-000000000005', boss, d-20, d-6, 'medium', 'completed', 100),
     ('اختبارات آلية لمسار الفوترة', '', 'a0000000-0000-4000-8000-000000000003', boss, d-1, d+12, 'medium', 'not_started', 0);
 
+  insert into public.tasks (title, description, origin, assignee_id, assigner_id, received_on, due_on, priority, status, progress, approval, reviewed_by, reviewed_at, review_note) values
+    ('تحديث مكتبات الواجهة إلى آخر إصدار', 'مراجعة سجل التغييرات، ثم التحديث على دفعات صغيرة.', 'available', null, boss, d, d+10, 'medium', 'not_started', 0, 'not_required', null, null, ''),
+    ('Document the invoices API', 'Endpoints, error codes and one worked example for each.', 'available', null, boss, d, null, 'low', 'not_started', 0, 'not_required', null, null, ''),
+    ('إصلاح تأخر تحميل قائمة العملاء', 'لوحظ بعد آخر إصدار عند تجاوز 500 عميل.', 'self', 'a0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000003', d-1, d+2, 'high', 'in_progress', 35, 'not_required', null, null, ''),
+    ('إضافة تصدير كشف الحساب إلى Excel', 'طلبه أكثر من عميل هذا الشهر. التقدير: ثلاثة أيام.', 'proposed', 'a0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000003', d, d+9, 'medium', 'not_started', 0, 'pending', null, null, ''),
+    ('استبدال مكتبة الرسوم البيانية', 'المكتبة الحالية بطيئة على الجوال.', 'proposed', 'a0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000004', d-1, null, 'low', 'not_started', 0, 'changes_requested', boss, now(), 'اذكر البديل المقترح وأثره على حجم التطبيق.'),
+    ('تسجيل أخطاء التطبيق تلقائيًا', 'تجميع الأعطال مع إصدار التطبيق ونوع الجهاز.', 'proposed', 'a0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000005', d-2, d+4, 'high', 'in_progress', 20, 'approved', boss, now() - interval '2 days', '');
+
   insert into public.notes (task_id, author_id, kind, body)
   select id, 'a0000000-0000-4000-8000-000000000004'::uuid, 'support'::public.note_kind,
     'أحتاج بيانات بيئة الاختبار الخاصة ببوابة المدفوعات لإكمال التحقق من التوقيع.' from public.tasks where title = 'واجهة ربط بوابة المدفوعات'
