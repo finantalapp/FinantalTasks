@@ -1,0 +1,91 @@
+import type { Dictionary } from "./ar";
+
+export const en: Dictionary = {
+  app: { name: "Finantal Tasks", tagline: "Your work writes the report.", taglineSub: "Update tasks as you go, then approve the day in one click." },
+  unit: {
+    day: { zero: "No days", one: "1 day", two: "{n} days", few: "{n} days", many: "{n} days", other: "{n} days" },
+    task: { zero: "No tasks", one: "1 task", two: "{n} tasks", few: "{n} tasks", many: "{n} tasks", other: "{n} tasks" },
+    report: { zero: "No reports", one: "1 report", two: "{n} reports", few: "{n} reports", many: "{n} reports", other: "{n} reports" },
+    member: { zero: "No members", one: "1 member", two: "{n} members", few: "{n} members", many: "{n} members", other: "{n} members" },
+    blocker: { zero: "No blockers", one: "1 blocker", two: "{n} blockers", few: "{n} blockers", many: "{n} blockers", other: "{n} blockers" },
+    support: { zero: "No support requests", one: "1 support request", two: "{n} support requests", few: "{n} support requests", many: "{n} support requests", other: "{n} support requests" },
+  },
+  nav: {
+    dashboard: "Dashboard", myTasks: "My tasks", tasks: "Manage tasks", reports: "Daily reports", notes: "Notes and blockers",
+    team: "Team", notifications: "Notifications", account: "My account", signOut: "Sign out", skip: "Skip to content",
+    short: { dashboard: "Home", myTasks: "My tasks", tasks: "Tasks", reports: "Reports", notes: "Blockers", team: "Team" },
+  },
+  role: { admin: "Administrator", supervisor: "Supervisor", developer: "Developer" },
+  status: { not_started: "Not started", in_progress: "In progress", paused: "Paused", completed: "Completed" },
+  priority: { low: "Low", medium: "Medium", high: "High", urgent: "Urgent" },
+  kind: { note: "Note", blocker: "Blocker", support: "Support request" },
+  common: {
+    save: "Save", saved: "Saved", saving: "Saving…", cancel: "Cancel", delete: "Delete", edit: "Edit", all: "All", search: "Search",
+    clear: "Clear filters", back: "Back", next: "Next", previous: "Previous", page: "Page {n} of {total}", copy: "Copy", copied: "Copied",
+    optional: "optional", none: "None", from: "From", to: "To", system: "System",
+  },
+  auth: {
+    title: "Sign in", email: "Email", password: "Password", submit: "Sign in",
+    help: "Accounts are created by your administrator. If you forget your password, ask them for a temporary one.",
+    newTitle: "Choose a new password", newHelp: "You signed in with a temporary password. Choose your own to continue.",
+    newPassword: "New password", confirm: "Repeat it", rule: "At least 10 characters, with both letters and digits.",
+    change: "Change password", changed: "Password changed",
+  },
+  dashboard: {
+    hello: "Hello, {name}", overdue: "Overdue", progress: "Average progress, open tasks", support: "Open support requests", blockers: "Open blockers",
+    statusTitle: "Task status", team: "Team", mine: "My record", member: "Developer", open: "Open", completed: "Completed", avg: "Progress",
+    reports: "Reports, last 10 working days", filed: "Approved", missing: "Not approved", pending: "Today’s report pending", before: "Before joining",
+    attention: "Needs attention", attentionEmpty: "Nothing is overdue or paused. Work is on plan.",
+    reportDue: "Today’s report is ready to review", reportDueSub: "Built from your tasks and notes. Check it, then approve.", reportOpen: "Review report",
+    reportDone: "Today’s report is approved", reportView: "View report", empty: "No tasks yet.",
+  },
+  tasks: {
+    new: "New task", title: "Task title", description: "Description", assignee: "Assigned to", assigner: "Assigned by", received: "Received", due: "Due",
+    priority: "Priority", status: "Status", progress: "Progress", create: "Create task", noDue: "No due date", overdueOnly: "Overdue",
+    searchHint: "Title or number", empty: "No matching tasks.", emptyMine: "No tasks are assigned to you right now.", mineIntro: "Drag a task’s bar to update its progress. Changes save automatically.",
+    dueIn: "Due in {days}", dueToday: "Due today", dueTomorrow: "Due tomorrow", lateBy: "{days} late", doneOn: "Completed {date}", startedOn: "Received {date}",
+    behind: "{n}% behind plan", ahead: "{n}% ahead of plan", onPace: "On plan", todayMark: "Where today falls in the schedule",
+    history: "Change history", notes: "Notes and blockers", files: "Attachments", addFile: "Attach a file", uploading: "Uploading…", filesHint: "Up to 20 MB each", noFiles: "No attachments.",
+    deleteConfirm: "Delete this task with its notes, attachments and history? This can’t be undone. Approved reports are not affected.", explainPause: "Record why it’s paused", doneRecent: "Completed", saveFailed: "The update wasn’t saved. Try again.",
+    event: {
+      created: "created the task", title: "renamed it to “{new}”", description: "edited the description", assignee_id: "moved it from {old} to {new}",
+      received_on: "changed the received date to {new}", due_on: "changed the due date from {old} to {new}", priority: "changed priority from {old} to {new}",
+      status: "changed status from {old} to {new}", progress: "updated progress from {old}% to {new}%",
+    },
+  },
+  notes: {
+    add: "Add", new: "New entry", body: "Details", task: "Related task", noTask: "No specific task", kind: "Type", resolve: "Mark resolved", reopen: "Reopen",
+    resolved: "Resolved", resolvedBy: "Resolved by {name}", open: "Open", empty: "No matching entries.", emptyTask: "No notes on this task.", state: "State",
+    placeholder: { note: "What is worth recording?", blocker: "What is holding the work up?", support: "What do you need, and from whom?" },
+  },
+  reports: {
+    today: "Today’s report", yesterday: "Yesterday’s report", compose: "Prepare report", employee: "Developer", date: "Date", archive: "Archive", empty: "No approved reports match.",
+    summary: "Summary of the day", summaryHint: "A line or two on what mattered today.", tasks: "Tasks", tasksEmpty: "This report has no tasks.", notes: "Notes", blockers: "Blockers", support: "Support requests",
+    approve: "Approve report", saveDraft: "Save draft", draftSaved: "Draft saved", confirm: "Once approved, the report is archived and can’t be edited. Approve it?", composeIntro: "The tasks and notes below come from your recorded work. Update them on their own pages if needed.",
+    approvedAt: "Approved {date}", title: "Daily report", exportPdf: "Download PDF", exportWord: "Download Word", exportHint: "Export results", copy: "Copy text summary", change: "+{n}% today", overdue: "Overdue",
+    missingToday: "Haven’t approved today’s report yet", resolved: "Resolved", generated: "Finantal Tasks",
+  },
+  team: {
+    add: "Add member", name: "Full name", email: "Email", job: "Job title", role: "Role", active: "Account active", inactive: "Deactivated", create: "Create account",
+    created: "Account created. Hand over the temporary password; it won’t be shown again.", reset: "Issue temporary password", resetConfirm: "This member’s current password will stop working. Continue?", temp: "Temporary password",
+    mustChange: "Hasn’t replaced the temporary password", roles: "Permissions",
+    roleHelp: { admin: "Full control of the platform, accounts and permissions.", supervisor: "Assigns tasks, follows the team and reads reports.", developer: "Updates own tasks, records notes and approves own reports." },
+    settings: "Team settings", timezone: "Time zone", reminder: "Report reminder time", workDays: "Working days",
+  },
+  notifications: {
+    empty: "No notifications.", readAll: "Mark all as read", unread: "Unread",
+    text: {
+      task_assigned: "{actor} assigned you “{title}”", task_completed: "{actor} completed “{title}”", task_paused: "{actor} paused “{title}”", task_overdue: "“{title}” is past its due date",
+      note_added: "{actor} added a note: {body}", blocker_added: "{actor} recorded a blocker: {body}", support_requested: "{actor} asked for support: {body}", note_resolved: "{actor} resolved: {body}", report_reminder: "You haven’t approved today’s report yet",
+    },
+  },
+  account: { title: "My account", appearance: "Appearance", language: "Language", theme: "Theme", light: "Light", dark: "Dark", auto: "Auto" },
+  errors: {
+    generic: "That didn’t work. Try again.", forbidden: "You don’t have permission to do that.", invalid: "Check the fields and try again.", credentials: "The email or password is incorrect.", rate: "Too many attempts. Wait a moment and try again.",
+    inactive: "This account isn’t active. Contact your administrator.", title: "Enter a title of 3 to 160 characters.", dates: "The due date can’t be before the received date.", inactive_assignee: "That account is deactivated. Choose someone else.",
+    last_admin: "At least one active administrator must remain.", report_already_approved: "This report is approved and can’t be edited.", report_date_closed: "Only today’s or yesterday’s report can be approved.", invalid_timezone: "Unknown time zone.",
+    email_exists: "An account with this email already exists.", weak_password: "Password too weak: use at least 10 characters with letters and digits.", same_password: "Choose a password different from the current one.", mismatch: "The passwords don’t match.",
+    name: "Enter a name of at least 2 characters.", email: "Enter a valid email address.", note: "Enter the details first.", file_size: "The file is larger than 20 MB.", upload: "The file couldn’t be uploaded. Try again.",
+    notFound: "This page doesn’t exist, or you don’t have access to it.", home: "Back to dashboard", retry: "Try again", export_empty: "There are no reports to export.",
+  },
+};

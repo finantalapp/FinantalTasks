@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-now: var(--now);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-idle: var(--idle);
+  --color-active: var(--active);
+  --color-paused: var(--paused);
+  --color-done: var(--done);
+  --color-white: #fff;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-display: var(--font-alexandria), var(--font-plex), system-ui, sans-serif;
+}
+
+/* One set of tokens for both themes: light-dark() follows color-scheme. */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#f1f5f5, #0c1615);
+  --surface: light-dark(#ffffff, #13201f);
+  --sunken: light-dark(#e6eeed, #1c2c2a);
+  --line: light-dark(#d5e0de, #283b39);
+  --ink: light-dark(#10201f, #e4eeec);
+  --muted: light-dark(#506461, #97aaa7);
+  --brand: light-dark(#0e5a5a, #5cc4b6);
+  --on-brand: light-dark(#ffffff, #06201d);
+  --brand-soft: light-dark(#dcebe9, #18383a);
+  --now: light-dark(#e09a12, #f0b63e); /* marks “today” and nothing else */
+  --danger: light-dark(#b3352b, #f28b7f);
+  --danger-soft: light-dark(#f9e6e3, #3b1f1c);
+  --idle: light-dark(#a3b3b0, #5d716e);
+  --active: light-dark(#2f7fd1, #4a94e0);
+  --paused: light-dark(#cf7420, #d08030);
+  --done: light-dark(#0b8a69, #1f9c82);
+}
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+@layer base {
+  body { background: var(--ground); color: var(--ink); font-size: 0.9375rem; line-height: 1.65; }
+  h1, h2, h3 { font-family: var(--font-display); line-height: 1.4; text-wrap: balance; }
+  /* User text finds its own direction but keeps the page's alignment. */
+  html[dir="ltr"] :is(p, a)[dir="auto"] { text-align: left; }
+  html[dir="rtl"] :is(p, a)[dir="auto"] { text-align: right; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--brand); color: var(--on-brand); }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  dialog::backdrop { background: rgb(6 20 19 / 0.55); }
+}
+
+@utility panel { @apply rounded-xl border border-line bg-surface; }
+@utility field {
+  @apply w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted;
+  &:hover { border-color: var(--idle); }
+  &:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+}
+@utility num { font-variant-numeric: tabular-nums; }
+
+/* The pace bar: fill is progress, the amber tick is where today falls in the schedule. */
+.pace { position: relative; height: 1.25rem; }
+.pace-rail { position: absolute; inset-inline: 0; top: 50%; height: 0.5rem; translate: 0 -50%; border-radius: 99px; background: var(--sunken); overflow: hidden; }
+.pace-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease-out; }
+.pace-now { position: absolute; top: 0; bottom: 0; width: 3px; margin-inline-start: -1.5px; border-radius: 2px; background: var(--now); box-shadow: 0 0 0 2px var(--surface); }
+.pace input[type="range"] {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: grab; touch-action: pan-y;
+}
+.pace input[type="range"]:active { cursor: grabbing; }
+.pace input::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--surface); border: 3px solid var(--thumb); }
+.pace input::-moz-range-thumb { box-sizing: border-box; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--surface); border: 3px solid var(--thumb); }
+
+/* Sign-in: three days of work catching up with the calendar. */
+@keyframes grow { from { width: 0; } }
+@keyframes arrive { from { inset-inline-start: 0; opacity: 0; } }
+.intro .pace-rail { background: rgb(255 255 255 / 0.14); height: 0.75rem; }
+.intro .pace-fill { animation: grow 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.intro .pace-now { background: #f0b63e; box-shadow: 0 0 0 3px #0b4646; animation: arrive 0.9s 0.35s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

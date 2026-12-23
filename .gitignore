@@ -1,0 +1,19 @@
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.DS_Store
+
+# Secrets: only the template is committed
+.env*
+!.env.example
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+supabase/signing_keys.json
+
+test-results/
+playwright-report/

@@ -1,0 +1,91 @@
+export const ar = {
+  app: { name: "Finantal Tasks", tagline: "عملك يكتب تقريرك.", taglineSub: "حدّث مهامك خلال اليوم، واعتمد تقريرك بضغطة واحدة." },
+  // Plural forms, chosen by Intl.PluralRules. Days are in the accusative because they follow "متأخرة" and "خلال".
+  unit: {
+    day: { zero: "اليوم", one: "يومًا واحدًا", two: "يومين", few: "{n} أيام", many: "{n} يومًا", other: "{n} يوم" },
+    task: { zero: "لا مهام", one: "مهمة واحدة", two: "مهمتان", few: "{n} مهام", many: "{n} مهمة", other: "{n} مهمة" },
+    report: { zero: "لا تقارير", one: "تقرير واحد", two: "تقريران", few: "{n} تقارير", many: "{n} تقريرًا", other: "{n} تقرير" },
+    member: { zero: "لا أعضاء", one: "عضو واحد", two: "عضوان", few: "{n} أعضاء", many: "{n} عضوًا", other: "{n} عضو" },
+    blocker: { zero: "لا معوقات", one: "معوق واحد", two: "معوقان", few: "{n} معوقات", many: "{n} معوقًا", other: "{n} معوق" },
+    support: { zero: "لا طلبات دعم", one: "طلب دعم واحد", two: "طلبا دعم", few: "{n} طلبات دعم", many: "{n} طلب دعم", other: "{n} طلب دعم" },
+  },
+  nav: {
+    dashboard: "لوحة التحكم", myTasks: "مهامي", tasks: "إدارة المهام", reports: "التقارير اليومية", notes: "الملاحظات والمعوقات",
+    team: "إدارة الفريق", notifications: "الإشعارات", account: "حسابي", signOut: "تسجيل الخروج", skip: "انتقل إلى المحتوى",
+    short: { dashboard: "اللوحة", myTasks: "مهامي", tasks: "المهام", reports: "التقارير", notes: "المعوقات", team: "الفريق" },
+  },
+  role: { admin: "مدير النظام", supervisor: "مشرف", developer: "مبرمج" },
+  status: { not_started: "لم تبدأ", in_progress: "جارية", paused: "متوقفة", completed: "مكتملة" },
+  priority: { low: "منخفضة", medium: "متوسطة", high: "عالية", urgent: "عاجلة" },
+  kind: { note: "ملاحظة", blocker: "معوق", support: "طلب دعم" },
+  common: {
+    save: "حفظ", saved: "تم الحفظ", saving: "جارٍ الحفظ…", cancel: "إلغاء", delete: "حذف", edit: "تعديل", all: "الكل", search: "بحث",
+    clear: "مسح الفلاتر", back: "رجوع", next: "التالي", previous: "السابق", page: "صفحة {n} من {total}", copy: "نسخ", copied: "تم النسخ",
+    optional: "اختياري", none: "لا يوجد", from: "من", to: "إلى", system: "النظام",
+  },
+  auth: {
+    title: "تسجيل الدخول", email: "البريد الإلكتروني", password: "كلمة المرور", submit: "دخول",
+    help: "الحسابات تنشئها الإدارة. إذا نسيت كلمة المرور فاطلب من مدير النظام إصدار كلمة مؤقتة.",
+    newTitle: "اختر كلمة مرور جديدة", newHelp: "دخلت بكلمة مرور مؤقتة. اختر كلمة خاصة بك للمتابعة.",
+    newPassword: "كلمة المرور الجديدة", confirm: "أعد كتابتها", rule: "10 أحرف على الأقل، تجمع بين الحروف اللاتينية والأرقام.",
+    change: "تغيير كلمة المرور", changed: "تم تغيير كلمة المرور",
+  },
+  dashboard: {
+    hello: "أهلًا، {name}", overdue: "متأخرة", progress: "متوسط إنجاز المفتوحة", support: "طلبات دعم مفتوحة", blockers: "معوقات مفتوحة",
+    statusTitle: "حالة المهام", team: "الفريق", mine: "سجلي", member: "المبرمج", open: "مفتوحة", completed: "مكتملة", avg: "الإنجاز",
+    reports: "تقارير آخر 10 أيام عمل", filed: "معتمد", missing: "لم يُعتمد", pending: "بانتظار تقرير اليوم", before: "قبل الانضمام",
+    attention: "تحتاج انتباهًا", attentionEmpty: "لا توجد مهام متأخرة أو متوقفة. العمل يسير حسب الخطة.",
+    reportDue: "تقرير اليوم جاهز للمراجعة", reportDueSub: "جمعناه من مهامك وملاحظاتك. راجعه ثم اعتمده.", reportOpen: "راجع التقرير",
+    reportDone: "اعتمدت تقرير اليوم", reportView: "عرض التقرير", empty: "لا توجد مهام بعد.",
+  },
+  tasks: {
+    new: "مهمة جديدة", title: "عنوان المهمة", description: "الوصف", assignee: "المكلف بها", assigner: "أسندها", received: "تاريخ الاستلام", due: "موعد التسليم",
+    priority: "الأولوية", status: "الحالة", progress: "نسبة الإنجاز", create: "إنشاء المهمة", noDue: "دون موعد", overdueOnly: "المتأخرة",
+    searchHint: "العنوان أو الرقم", empty: "لا توجد مهام مطابقة.", emptyMine: "لا توجد مهام مسندة إليك حاليًا.", mineIntro: "اسحب شريط المهمة لتحديث نسبة الإنجاز، ويُحفظ التحديث تلقائيًا.",
+    dueIn: "تُسلّم خلال {days}", dueToday: "تُسلّم اليوم", dueTomorrow: "تُسلّم غدًا", lateBy: "متأخرة {days}", doneOn: "اكتملت {date}", startedOn: "استُلمت {date}",
+    behind: "متأخرة عن الخطة \u200e{n}%", ahead: "متقدمة على الخطة \u200e{n}%", onPace: "حسب الخطة", todayMark: "موضع اليوم من المدة",
+    history: "سجل التغييرات", notes: "الملاحظات والمعوقات", files: "المرفقات", addFile: "إرفاق ملف", uploading: "جارٍ الرفع…", filesHint: "حتى 20 م.ب للملف", noFiles: "لا توجد مرفقات.",
+    deleteConfirm: "حذف المهمة مع ملاحظاتها ومرفقاتها وسجلها؟ لا يمكن التراجع. التقارير المعتمدة لا تتأثر.", explainPause: "سجّل سبب التوقف", doneRecent: "المكتملة", saveFailed: "لم يُحفظ التحديث. حاول مجددًا.",
+    event: {
+      created: "أنشأ المهمة", title: "غيّر العنوان إلى «{new}»", description: "عدّل الوصف", assignee_id: "نقل المهمة من {old} إلى {new}",
+      received_on: "غيّر تاريخ الاستلام إلى {new}", due_on: "غيّر موعد التسليم من {old} إلى {new}", priority: "غيّر الأولوية من {old} إلى {new}",
+      status: "غيّر الحالة من {old} إلى {new}", progress: "حدّث الإنجاز من \u200e{old}% إلى \u200e{new}%",
+    },
+  },
+  notes: {
+    add: "إضافة", new: "تسجيل جديد", body: "التفاصيل", task: "المهمة المرتبطة", noTask: "دون مهمة محددة", kind: "النوع", resolve: "تعليم كمحلول", reopen: "إعادة فتح",
+    resolved: "محلول", resolvedBy: "حلّها {name}", open: "المفتوحة", empty: "لا توجد سجلات مطابقة.", emptyTask: "لا توجد ملاحظات على هذه المهمة.", state: "الحالة",
+    placeholder: { note: "ما الذي يفيد توثيقه؟", blocker: "ما الذي يعطل العمل؟", support: "ما الذي تحتاجه، وممن؟" },
+  },
+  reports: {
+    today: "تقرير اليوم", yesterday: "تقرير أمس", compose: "إعداد التقرير", employee: "المبرمج", date: "التاريخ", archive: "الأرشيف", empty: "لا توجد تقارير معتمدة ضمن هذا البحث.",
+    summary: "ملخص اليوم", summaryHint: "سطر أو سطران عن أهم ما حدث اليوم.", tasks: "المهام", tasksEmpty: "لا توجد مهام في هذا التقرير.", notes: "الملاحظات", blockers: "المعوقات", support: "طلبات الدعم",
+    approve: "اعتماد التقرير", saveDraft: "حفظ كمسودة", draftSaved: "حُفظت المسودة", confirm: "بعد الاعتماد يُحفظ التقرير في الأرشيف ولا يمكن تعديله. هل تعتمد التقرير؟", composeIntro: "المهام والملاحظات أدناه مأخوذة من عملك المسجل. حدّثها من صفحاتها إن لزم.",
+    approvedAt: "اعتُمد في {date}", title: "التقرير اليومي", exportPdf: "تنزيل PDF", exportWord: "تنزيل Word", exportHint: "تصدير النتائج", copy: "نسخ ملخص نصي", change: "\u200e+{n}%\u200e اليوم", overdue: "متأخرة",
+    missingToday: "لم يعتمدوا تقرير اليوم بعد", resolved: "محلول", generated: "Finantal Tasks",
+  },
+  team: {
+    add: "إضافة عضو", name: "الاسم الكامل", email: "البريد الإلكتروني", job: "المسمى الوظيفي", role: "الدور", active: "الحساب مفعّل", inactive: "معطّل", create: "إنشاء الحساب",
+    created: "أُنشئ الحساب. سلّم كلمة المرور المؤقتة لصاحبها، فلن تظهر مرة أخرى.", reset: "إصدار كلمة مرور مؤقتة", resetConfirm: "ستتوقف كلمة المرور الحالية لهذا العضو عن العمل. متابعة؟", temp: "كلمة المرور المؤقتة",
+    mustChange: "لم يغيّر كلمة المرور المؤقتة", roles: "الصلاحيات",
+    roleHelp: { admin: "إدارة المنصة والحسابات والصلاحيات بالكامل.", supervisor: "إسناد المهام ومتابعة الفريق والاطلاع على التقارير.", developer: "تحديث مهامه وتسجيل ملاحظاته واعتماد تقاريره." },
+    settings: "إعدادات الفريق", timezone: "المنطقة الزمنية", reminder: "وقت التذكير بالتقرير", workDays: "أيام العمل",
+  },
+  notifications: {
+    empty: "لا توجد إشعارات.", readAll: "تعليم الكل كمقروء", unread: "غير مقروء",
+    text: {
+      task_assigned: "أسند إليك {actor} المهمة «{title}»", task_completed: "أكمل {actor} المهمة «{title}»", task_paused: "أوقف {actor} المهمة «{title}»", task_overdue: "تجاوزت المهمة «{title}» موعد تسليمها",
+      note_added: "أضاف {actor} ملاحظة: {body}", blocker_added: "سجّل {actor} معوقًا: {body}", support_requested: "طلب {actor} دعمًا: {body}", note_resolved: "حلّ {actor}: {body}", report_reminder: "لم تعتمد تقرير اليوم بعد",
+    },
+  },
+  account: { title: "حسابي", appearance: "المظهر", language: "اللغة", theme: "السمة", light: "فاتح", dark: "داكن", auto: "تلقائي" },
+  errors: {
+    generic: "تعذّر تنفيذ الطلب. حاول مجددًا.", forbidden: "لا تملك صلاحية هذا الإجراء.", invalid: "راجع الحقول المدخلة.", credentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.", rate: "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.",
+    inactive: "هذا الحساب غير مفعّل. تواصل مع مدير النظام.", title: "اكتب عنوانًا من 3 إلى 160 حرفًا.", dates: "موعد التسليم يجب ألا يسبق تاريخ الاستلام.", inactive_assignee: "المكلف حسابه معطّل. اختر عضوًا آخر.",
+    last_admin: "يجب أن يبقى مدير نظام واحد مفعّل على الأقل.", report_already_approved: "هذا التقرير معتمد ولا يمكن تعديله.", report_date_closed: "يمكن اعتماد تقرير اليوم أو أمس فقط.", invalid_timezone: "المنطقة الزمنية غير معروفة.",
+    email_exists: "يوجد حساب بهذا البريد الإلكتروني.", weak_password: "كلمة المرور ضعيفة: 10 أحرف على الأقل تجمع بين الحروف اللاتينية والأرقام.", same_password: "اختر كلمة مرور مختلفة عن الحالية.", mismatch: "كلمتا المرور غير متطابقتين.",
+    name: "اكتب الاسم من حرفين على الأقل.", email: "اكتب بريدًا إلكترونيًا صحيحًا.", note: "اكتب التفاصيل أولًا.", file_size: "حجم الملف يتجاوز 20 م.ب.", upload: "تعذّر رفع الملف. حاول مجددًا.",
+    notFound: "الصفحة غير موجودة أو لا تملك صلاحية الوصول إليها.", home: "العودة إلى اللوحة", retry: "إعادة المحاولة", export_empty: "لا توجد تقارير للتصدير.",
+  },
+};
+export type Dictionary = typeof ar;
