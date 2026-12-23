@@ -257,6 +257,19 @@ test("language and theme switches apply and persist", async ({ browser }) => {
   await expect(page.getByRole("heading", { name: /Hello/ })).toBeVisible();
 });
 
+test("report task titles stay readable at every width", async ({ browser }) => {
+  const page = await signIn(browser, "dev2@demo.local");
+  await expect(page).toHaveURL("/");
+  await page.goto("/reports/compose");
+  const titles = page.locator("article section").first().locator("li p.font-semibold");
+  for (const width of [360, 768, 1024, 1100, 1240, 1366]) {
+    await page.setViewportSize({ width, height: 760 });
+    const widths = await titles.evaluateAll((all) => all.map((p) => p.getBoundingClientRect().width));
+    expect(widths.length).toBeGreaterThan(0);
+    expect(Math.min(...widths), `${width}px`).toBeGreaterThan(150);
+  }
+});
+
 test("no page scrolls sideways on a phone", async ({ browser }) => {
   const page = await signIn(browser, "admin@demo.local");
   await expect(page).toHaveURL("/");

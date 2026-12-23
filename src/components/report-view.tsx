@@ -11,13 +11,14 @@ export async function ReportView({ report, showSummary = true }: { report: Snaps
       {showSummary && report.summary && (
         <section className="p-5"><h2 className="mb-1 font-semibold">{t.reports.summary}</h2><p dir="auto" className="whitespace-pre-wrap wrap-anywhere">{report.summary}</p></section>
       )}
-      <section className="p-5">
+      {/* Sized by this panel, not the screen: a form can sit beside it. */}
+      <section className="@container p-5">
         <h2 className="mb-1 font-semibold">{t.reports.tasks}</h2>
         {report.tasks.length ? (
           <ul className="divide-y divide-line">
             {report.tasks.map((task) => (
-              <li key={task.number} className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 py-3 last:pb-0 sm:grid-cols-[minmax(0,1fr)_6rem_5.500rem_7.500rem]">
-                <div className="col-span-2 min-w-0 sm:col-span-1">
+              <li key={task.number} className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 py-3 last:pb-0 @xl:grid-cols-[minmax(0,1fr)_6rem_5.500rem_7.500rem]">
+                <div className="col-span-2 min-w-0 @xl:col-span-1">
                   <p className="font-semibold wrap-anywhere">{task.title}</p>
                   <p className="flex flex-wrap gap-x-3 text-sm text-muted">
                     <span className="num" dir="ltr">#{task.number}</span>
@@ -28,7 +29,7 @@ export async function ReportView({ report, showSummary = true }: { report: Snaps
                   </p>
                 </div>
                 <Status value={task.status} t={t} />
-                <div aria-hidden className="hidden h-2 overflow-hidden rounded-full bg-sunken sm:flex">
+                <div aria-hidden className="hidden h-2 overflow-hidden rounded-full bg-sunken @xl:flex">
                   {/* Solid: where the day began. Lighter: what the day added. */}
                   <span style={{ width: `${Math.min(task.progress, task.progress_before)}%`, background: statusColor[task.status] }} />
                   <span style={{ width: `${change(task)}%`, background: statusColor[task.status], opacity: 0.5 }} />
