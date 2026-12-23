@@ -8,10 +8,11 @@
    ```bash
    npx supabase login
    npx supabase link --project-ref <project-ref>
-   npx supabase db push
+   npx supabase db push --remote --dry-run   # معاينة
+   npx supabase db push --remote
    ```
 
-   لا تستخدم `--include-seed` مع المشروع الفعلي. تنشئ المهاجرات الجداول والسياسات ومساحة الملفات الخاصة ومهمة `pg_cron` كل 15 دقيقة.
+   من دون `--remote` يعمل الأمر على القاعدة المحلية. لا تستخدم `--include-seed` مع المشروع الفعلي، ولا `config push`: ملف `config.jsonc` يحوي إعدادات محلية مثل `site_url`. تنشئ المهاجرات الجداول والسياسات ومساحة الملفات الخاصة ومهمة `pg_cron` كل 15 دقيقة.
 3. **Authentication → Sign In / Providers**: أوقف *Allow new users to sign up*، وأبقِ Email مفعّلًا. اجعل الحد الأدنى لكلمة المرور 10 أحرف مع اشتراط الحروف والأرقام.
 
    إعدادات `supabase/config.jsonc` تخص البيئة المحلية، لذلك تُضبط هذه الخطوة يدويًا. لو نُسيت، تبقى الحسابات المسجلة ذاتيًا مقفلة ولا ترى أي بيانات.
