@@ -210,6 +210,9 @@ isOneToOne: false
 "dashboard":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"release_task":
+{ Args: { "p_task": string }; Returns: undefined
+                           },
 "report_preview":
 { Args: { "p_date": string }; Returns: Json
                            },
@@ -221,7 +224,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "approval_status": "not_required"|"pending"|"changes_requested"|"approved"|"rejected","note_kind": "note"|"blocker"|"support","notification_kind": "task_assigned"|"task_completed"|"task_paused"|"task_overdue"|"note_added"|"blocker_added"|"support_requested"|"note_resolved"|"report_reminder"|"task_available"|"task_claimed"|"proposal_submitted"|"proposal_approved"|"proposal_returned"|"proposal_rejected","report_status": "draft"|"approved","task_origin": "assigned"|"available"|"self"|"proposed","task_priority": "low"|"medium"|"high"|"urgent","task_status": "not_started"|"in_progress"|"paused"|"completed","user_role": "admin"|"supervisor"|"developer"
+            "approval_status": "not_required"|"pending"|"changes_requested"|"approved"|"rejected","note_kind": "note"|"blocker"|"support","notification_kind": "task_assigned"|"task_completed"|"task_paused"|"task_overdue"|"note_added"|"blocker_added"|"support_requested"|"note_resolved"|"report_reminder"|"task_available"|"task_claimed"|"task_released"|"self_task_created"|"proposal_submitted"|"proposal_approved"|"proposal_returned"|"proposal_rejected","report_status": "draft"|"approved","task_origin": "assigned"|"available"|"self"|"proposed","task_priority": "low"|"medium"|"high"|"urgent","task_status": "not_started"|"in_progress"|"paused"|"completed","user_role": "admin"|"supervisor"|"developer"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -337,7 +340,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "approval_status": ["not_required", "pending", "changes_requested", "approved", "rejected"],"note_kind": ["note", "blocker", "support"],"notification_kind": ["task_assigned", "task_completed", "task_paused", "task_overdue", "note_added", "blocker_added", "support_requested", "note_resolved", "report_reminder", "task_available", "task_claimed", "proposal_submitted", "proposal_approved", "proposal_returned", "proposal_rejected"],"report_status": ["draft", "approved"],"task_origin": ["assigned", "available", "self", "proposed"],"task_priority": ["low", "medium", "high", "urgent"],"task_status": ["not_started", "in_progress", "paused", "completed"],"user_role": ["admin", "supervisor", "developer"]
+            "approval_status": ["not_required", "pending", "changes_requested", "approved", "rejected"],"note_kind": ["note", "blocker", "support"],"notification_kind": ["task_assigned", "task_completed", "task_paused", "task_overdue", "note_added", "blocker_added", "support_requested", "note_resolved", "report_reminder", "task_available", "task_claimed", "task_released", "self_task_created", "proposal_submitted", "proposal_approved", "proposal_returned", "proposal_rejected"],"report_status": ["draft", "approved"],"task_origin": ["assigned", "available", "self", "proposed"],"task_priority": ["low", "medium", "high", "urgent"],"task_status": ["not_started", "in_progress", "paused", "completed"],"user_role": ["admin", "supervisor", "developer"]
           }
         }
 } as const

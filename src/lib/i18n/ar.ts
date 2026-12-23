@@ -56,7 +56,7 @@ export const ar = {
     },
     source: { assigned: "أسندها {name}", available: "أتاحها {name}", self: "أنشأها {name}", proposed: "اقترحها {name}" },
     sourceLabel: { assigned: "أسندها", available: "أتاحها", self: "أنشأها", proposed: "اقترحها" },
-    claim: "استلام المهمة", availableIntro: "المهمة لأول من يستلمها، وتنتقل بعدها إلى مهامك.", availableStaff: "تظهر لجميع المبرمجين حتى يستلمها أحدهم.", emptyAvailable: "لا توجد مهام متاحة حاليًا.",
+    claim: "استلام المهمة", release: "إعادة إلى المهام المتاحة", availableIntro: "المهمة لأول من يستلمها، وتنتقل بعدها إلى مهامك.", availableStaff: "تظهر لجميع المبرمجين حتى يستلمها أحدهم.", emptyAvailable: "لا توجد مهام متاحة حاليًا.",
     newProposal: "اقتراح مهمة", propose: "إرسال للموافقة", resubmit: "حفظ وإعادة الإرسال", editResubmit: "تعديل وإعادة الإرسال",
     approvalsStaff: "المهام التي اقترحها المبرمجون.", approvalsIntro: "المهام التي اقترحتها وقرار المشرف فيها.", emptyPending: "لا توجد مقترحات بانتظار قرار.", emptyApprovals: "لا توجد مقترحات مطابقة.",
     approve: "موافقة", requestChanges: "إعادة للتعديل", reject: "رفض", reviewNote: "ملاحظة أو سبب", reviewNoteHint: "مطلوب عند الإعادة أو الرفض، ويراه صاحب المقترح.",
@@ -93,6 +93,7 @@ export const ar = {
     empty: "لا توجد إشعارات.", readAll: "تعليم الكل كمقروء", unread: "غير مقروء",
     text: {
       task_available: "مهمة متاحة للاستلام: «{title}»", task_claimed: "استلم {actor} المهمة «{title}»", proposal_submitted: "يطلب {actor} الموافقة على «{title}»",
+      task_released: "أعاد {actor} المهمة «{title}» إلى المهام المتاحة", self_task_created: "بدأ {actor} مهمة ذاتية: «{title}»",
       proposal_approved: "وافق {actor} على مقترحك «{title}»", proposal_returned: "أعاد {actor} مقترحك «{title}» للتعديل: {body}", proposal_rejected: "رفض {actor} مقترحك «{title}»: {body}",
       task_assigned: "أسند إليك {actor} المهمة «{title}»", task_completed: "أكمل {actor} المهمة «{title}»", task_paused: "أوقف {actor} المهمة «{title}»", task_overdue: "تجاوزت المهمة «{title}» موعد تسليمها",
       note_added: "أضاف {actor} ملاحظة: {body}", blocker_added: "سجّل {actor} معوقًا: {body}", support_requested: "طلب {actor} دعمًا: {body}", note_resolved: "حلّ {actor}: {body}", report_reminder: "لم تعتمد تقرير اليوم بعد",

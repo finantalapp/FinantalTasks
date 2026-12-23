@@ -6,7 +6,7 @@ export const ok = { ok: true } as const;
 export const fail = (error: ErrorKey) => ({ ok: false, error }) as const;
 
 const known: ErrorKey[] = ["inactive_assignee", "last_admin", "report_already_approved", "report_date_closed", "invalid_timezone",
-  "already_claimed", "already_reviewed", "reason_required", "task_not_approved"];
+  "already_claimed", "already_reviewed", "reason_required", "task_not_approved", "release_started"];
 
 /** Maps a database or auth error to a message the user can act on. */
 export function failFrom(e: { message: string; code?: string }) {

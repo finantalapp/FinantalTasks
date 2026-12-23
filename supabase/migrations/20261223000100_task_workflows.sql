@@ -7,6 +7,8 @@ create type public.approval_status as enum ('not_required', 'pending', 'changes_
 
 alter type public.notification_kind add value 'task_available';
 alter type public.notification_kind add value 'task_claimed';
+alter type public.notification_kind add value 'task_released';
+alter type public.notification_kind add value 'self_task_created';
 alter type public.notification_kind add value 'proposal_submitted';
 alter type public.notification_kind add value 'proposal_approved';
 alter type public.notification_kind add value 'proposal_returned';
@@ -53,6 +55,10 @@ begin
             is distinct from (old.title, old.description, old.due_on, old.priority) then
           raise exception 'forbidden_task_fields' using errcode = '42501';
         end if;
+      elsif new.assignee_id is null and old.assignee_id = auth.uid() and old.origin = 'available'
+        and (new.title, new.description, new.received_on, new.due_on, new.priority)
+          is not distinct from (old.title, old.description, old.received_on, old.due_on, old.priority) then
+        null;                       -- release_task(); RLS refuses the same change made directly
       elsif new.assignee_id is not distinct from old.assignee_id and old.approval = 'changes_requested' then
         new.approval := 'pending';  -- saving a returned proposal sends it back for review
       elsif new.assignee_id is not distinct from old.assignee_id and old.origin = 'self' and old.assigner_id = auth.uid() then
@@ -151,7 +157,24 @@ begin
   if not found then raise exception 'already_claimed'; end if;
 end $$;
 
--- Same pattern: two supervisors cannot decide the same submission.
+-- Puts a claimed task back on offer, as long as work on it has not started.
+create function public.release_task(p_task uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if private.my_role() is distinct from 'developer' then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  update public.tasks set assignee_id = null
+  where id = p_task and origin = 'available' and assignee_id = auth.uid() and status = 'not_started';
+  if not found then
+    if exists (select 1 from public.tasks where id = p_task and origin = 'available' and assignee_id = auth.uid()) then
+      raise exception 'release_started';
+    end if;
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+end $$;
+
+-- Same pattern as claiming: two supervisors cannot decide the same submission.
 create function public.review_task(p_task uuid, p_decision public.approval_status, p_note text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -182,6 +205,9 @@ begin
   if new.assignee_id is null and (tg_op = 'INSERT' or old.assignee_id is not null) then
     perform private.notify(id, 'task_available', new.id, v_payload)
     from public.profiles where role = 'developer' and is_active;
+    if tg_op = 'UPDATE' and old.assignee_id = auth.uid() then
+      perform private.notify(w, 'task_released', new.id, v_payload) from private.task_watchers(new) w;
+    end if;
   elsif tg_op = 'UPDATE' and old.assignee_id is null and new.assignee_id is not null then
     -- No longer on offer to anyone else.
     update public.notifications set read_at = now()
@@ -194,6 +220,11 @@ begin
     (tg_op = 'INSERT' and new.origin in ('assigned', 'available'))
     or (tg_op = 'UPDATE' and new.assignee_id is distinct from old.assignee_id)) then
     perform private.notify(new.assignee_id, 'task_assigned', new.id, v_payload);
+  end if;
+
+  if tg_op = 'INSERT' and new.origin = 'self' then
+    perform private.notify(id, 'self_task_created', new.id, v_payload)
+    from public.profiles where role in ('admin', 'supervisor') and is_active;
   end if;
 
   if new.approval = 'pending' and (tg_op = 'INSERT' or old.approval <> 'pending') then
@@ -368,8 +399,8 @@ $$;
 -- Access -------------------------------------------------------------------------
 
 revoke all on function private.can_view_task(uuid), private.task_watchers(public.tasks),
-  public.claim_task(uuid), public.review_task(uuid, public.approval_status, text) from public, anon, authenticated;
-grant execute on function private.can_view_task(uuid), public.claim_task(uuid),
+  public.claim_task(uuid), public.release_task(uuid), public.review_task(uuid, public.approval_status, text) from public, anon, authenticated;
+grant execute on function private.can_view_task(uuid), public.claim_task(uuid), public.release_task(uuid),
   public.review_task(uuid, public.approval_status, text) to authenticated;
 
 -- origin is chosen once; approval and the review fields change only through review_task().

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { claimTask, deleteAttachment, reviewTask } from "@/actions/tasks";
+import { claimTask, deleteAttachment, releaseTask, reviewTask } from "@/actions/tasks";
 import { Form } from "@/components/form";
 import { NoteForm, NoteList } from "@/components/notes";
 import { Approval, Due, Priority } from "@/components/task-bits";
@@ -69,6 +69,9 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
           ) : workable ? (
             <section className="panel px-5 pt-5 pb-3">
               <TaskControl task={task} today={today} />
+              {!staff && task.origin === "available" && task.status === "not_started" && (
+                <Form action={releaseTask} submit={t.tasks.release} kind="quiet" size="sm" className="mb-2 border-t border-line pt-3"><input type="hidden" name="id" value={id} /></Form>
+              )}
             </section>
           ) : (
             <section className="panel space-y-3 p-5">

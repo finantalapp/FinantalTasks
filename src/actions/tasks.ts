@@ -67,6 +67,17 @@ export async function claimTask(_: Result, form: FormData): Promise<Result> {
   redirect(`/tasks/${id}`);
 }
 
+/** Hands a claimed task back, before work on it starts. */
+export async function releaseTask(_: Result, form: FormData): Promise<Result> {
+  await requireMember("developer");
+  const id = text(form, "id");
+  if (!isId(id)) return fail("invalid");
+  const { error } = await (await db()).rpc("release_task", { p_task: id });
+  if (error) return failFrom(error);
+  revalidatePath("/", "layout");
+  redirect("/tasks/available");
+}
+
 export async function reviewTask(_: Result, form: FormData): Promise<Result> {
   await requireMember("admin", "supervisor");
   const id = text(form, "id");

@@ -313,6 +313,33 @@ describe("task workflows", () => {
     expect((await boss.db.from("tasks").select().eq("id", t.id)).data).toHaveLength(1);
     expect((await other.db.from("tasks").select().eq("id", t.id)).data).toHaveLength(0);
     expect(await kinds(dev, t.id)).toEqual([]);
+    for (const s of [admin, boss]) expect(await kinds(s, t.id)).toEqual(["self_task_created"]);
+    expect(await kinds(other, t.id)).toEqual([]);
+  });
+
+  it("lets only the claimer return a claimed task, and only before work starts", async () => {
+    const t = await create(boss, "available", null);
+    const release = (who: Member, p_task = t.id) => who.db.rpc("release_task", { p_task });
+    expect((await anon.rpc("release_task", { p_task: t.id })).error?.code).toBe("42501");
+    expect((await release(dev)).error?.code).toBe("42501");
+    await dev.db.rpc("claim_task", { p_task: t.id }).throwOnError();
+    for (const who of [other, boss, locked]) expect((await release(who)).error?.code).toBe("42501");
+    expect((await dev.db.from("tasks").update({ assignee_id: null }).eq("id", t.id)).error?.code).toBe("42501");
+    await dev.db.from("tasks").update({ progress: 10 }).eq("id", t.id).throwOnError();
+    expect((await release(dev)).error?.message).toBe("release_started");
+    expect((await read(t.id)).assignee_id).toBe(dev.id);
+
+    await dev.db.from("tasks").update({ status: "not_started" }).eq("id", t.id).throwOnError();
+    await release(dev).throwOnError();
+    expect(await read(t.id)).toMatchObject({ assignee_id: null, status: "not_started", progress: 0 });
+    expect((await log(t.id)).at(-1)).toEqual(["assignee_id", `dev ${run}`, null, dev.id]);
+    expect(await kinds(boss, t.id)).toEqual(["task_claimed", "task_released"]);
+    expect((await kinds(other, t.id)).filter((k) => k === "task_available")).toHaveLength(2);
+    await other.db.rpc("claim_task", { p_task: t.id }).throwOnError();
+
+    // Assigned and self-started tasks were never on offer.
+    expect((await release(dev, task)).error?.code).toBe("42501");
+    expect((await release(dev, (await create(dev, "self", dev.id)).id)).error?.code).toBe("42501");
   });
 
   it("holds a proposal until it is approved, with a reason for anything else", async () => {

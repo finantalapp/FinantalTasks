@@ -157,8 +157,14 @@ test("an available task goes to the first developer who claims it", async ({ bro
   await expect(second.getByText("استلم مبرمج آخر هذه المهمة قبلك.")).toBeVisible();
   await second.reload();
   await expect(rows[1]).toHaveCount(0);
+  await first.getByRole("button", { name: "إعادة إلى المهام المتاحة" }).click();
+  await expect(first).toHaveURL(/\/tasks\/available$/);
+  await second.reload();
+  await rows[1].getByRole("button", { name: "استلام المهمة" }).click();
+  await expect(second.locator("main input[type=range]")).toBeVisible();
   await boss.goto("/notifications");
-  await expect(boss.getByRole("button", { name: new RegExp(`استلم .*${offered}`) })).toBeVisible();
+  await expect(boss.getByRole("button", { name: new RegExp(`أعاد .*${offered}`) })).toBeVisible();
+  await expect(boss.getByRole("button", { name: new RegExp(`استلم ليان القحطاني.*${offered}`) })).toBeVisible();
 });
 
 test("a developer starts a task, and gets a proposal approved after changes", async ({ browser }) => {

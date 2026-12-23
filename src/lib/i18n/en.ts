@@ -57,7 +57,7 @@ export const en: Dictionary = {
     },
     source: { assigned: "Assigned by {name}", available: "Offered by {name}", self: "Started by {name}", proposed: "Proposed by {name}" },
     sourceLabel: { assigned: "Assigned by", available: "Offered by", self: "Started by", proposed: "Proposed by" },
-    claim: "Claim task", availableIntro: "The first to claim a task gets it, and it moves to your tasks.", availableStaff: "Shown to every developer until one of them claims it.", emptyAvailable: "No tasks are available right now.",
+    claim: "Claim task", release: "Return to available tasks", availableIntro: "The first to claim a task gets it, and it moves to your tasks.", availableStaff: "Shown to every developer until one of them claims it.", emptyAvailable: "No tasks are available right now.",
     newProposal: "Propose a task", propose: "Send for approval", resubmit: "Save and resubmit", editResubmit: "Edit and resubmit",
     approvalsStaff: "Tasks proposed by developers.", approvalsIntro: "Tasks you proposed, and your supervisor’s decision.", emptyPending: "No proposals are waiting for a decision.", emptyApprovals: "No matching proposals.",
     approve: "Approve", requestChanges: "Request changes", reject: "Reject", reviewNote: "Note or reason", reviewNoteHint: "Required to request changes or reject. The proposer will see it.",
@@ -94,6 +94,7 @@ export const en: Dictionary = {
     empty: "No notifications.", readAll: "Mark all as read", unread: "Unread",
     text: {
       task_available: "A task is available to claim: “{title}”", task_claimed: "{actor} claimed “{title}”", proposal_submitted: "{actor} asks for approval of “{title}”",
+      task_released: "{actor} returned “{title}” to the available tasks", self_task_created: "{actor} started their own task: “{title}”",
       proposal_approved: "{actor} approved your proposal “{title}”", proposal_returned: "{actor} requested changes to “{title}”: {body}", proposal_rejected: "{actor} rejected your proposal “{title}”: {body}",
       task_assigned: "{actor} assigned you “{title}”", task_completed: "{actor} completed “{title}”", task_paused: "{actor} paused “{title}”", task_overdue: "“{title}” is past its due date",
       note_added: "{actor} added a note: {body}", blocker_added: "{actor} recorded a blocker: {body}", support_requested: "{actor} asked for support: {body}", note_resolved: "{actor} resolved: {body}", report_reminder: "You haven’t approved today’s report yet",
